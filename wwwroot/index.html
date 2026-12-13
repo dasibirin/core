@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>דרינק בר</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="login-screen" id="loginScreen">
+    <section class="login-card">
+      <span class="brand-mark login-mark">D</span>
+      <p class="eyebrow">DRINKLAB</p>
+      <h1>כניסה למערכת</h1>
+      <p class="login-description">הזינו את קוד הגישה האישי</p>
+      <form id="loginForm">
+        <label>
+          קוד גישה
+          <input id="accessCode" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="••••" autocomplete="current-password">
+        </label>
+        <button class="primary-button login-button" type="submit">כניסה</button>
+      </form>
+      <p class="login-error" id="loginError" hidden>קוד שגוי או משתמש מושבת</p>
+    </section>
+  </div>
+
+  <div class="app-shell" id="appShell" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="עמוד הבית">
+        <span class="brand-mark">D</span>
+        <span>DRINK<span>LAB</span></span>
+      </a>
+
+      <nav class="nav" aria-label="ניווט ראשי">
+        <button class="nav-item active" type="button" data-view="drinks">
+          <span class="nav-icon">⌂</span>
+          <span>כל המשקאות</span>
+        </button>
+        <button class="nav-item" id="usersNavButton" type="button" data-view="users" hidden>
+          <span class="nav-icon">♙</span>
+          <span>ניהול משתמשים</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" type="button" data-category="Bottle">
+          <span class="nav-icon">◒</span>
+          <span>בקבוקים</span>
+        </button>
+        <button class="nav-item" type="button" data-category="Can">
+          <span class="nav-icon">▯</span>
+          <span>פחיות</span>
+        </button>
+        <button class="nav-item" type="button" data-category="Cup">
+          <span class="nav-icon">♧</span>
+          <span>כוסות</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span>חיבור פעיל</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section id="drinksView">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">הניהול שלך</p>
+          <h1>קטלוג משקאות</h1>
+        </div>
+        <button class="primary-button" id="addDrinkButton" type="button">
+          <span aria-hidden="true">+</span>
+          משקה חדש
+        </button>
+      </header>
+
+      <section class="toolbar" aria-label="כלי סינון">
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="חיפוש לפי שם או קטגוריה" autocomplete="off">
+        </label>
+        <div class="drink-count"><strong id="drinkCount">0</strong> פריטים</div>
+      </section>
+
+      <section class="grid" id="drinkGrid" aria-live="polite"></section>
+      <div class="empty-state" id="emptyState" hidden>
+        <span>⌕</span>
+        <h2>לא נמצאו משקאות</h2>
+        <p>נסו חיפוש אחר או נקו את המסננים.</p>
+      </div>
+      </section>
+
+      <section id="usersView" hidden>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">הרשאות וגישה</p>
+            <h1>ניהול משתמשים</h1>
+          </div>
+          <button class="primary-button" id="addUserButton" type="button">
+            <span aria-hidden="true">+</span>
+            משתמש חדש
+          </button>
+        </header>
+
+        <section class="toolbar" aria-label="חיפוש משתמשים">
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="userSearchInput" type="search" placeholder="חיפוש לפי שם או אימייל" autocomplete="off">
+          </label>
+          <div class="drink-count"><strong id="userCount">0</strong> משתמשים</div>
+        </section>
+
+        <div class="users-table">
+          <div class="users-table-head">
+            <span>משתמש</span>
+            <span>תפקיד</span>
+            <span>הרשאות</span>
+            <span>סטטוס</span>
+            <span></span>
+          </div>
+          <div id="usersTableBody"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">משקה חדש</h2>
+        <button class="icon-button" id="closeModalButton" type="button" aria-label="סגירה">×</button>
+      </div>
+      <form id="drinkForm">
+        <input type="hidden" id="drinkId">
+        <label>
+          שם המשקה
+          <input id="drinkName" name="name" required maxlength="80" placeholder="למשל: מיץ תפוזים">
+        </label>
+        <div class="form-row">
+          <label>
+            מחיר
+            <input id="drinkPrice" name="price" type="number" min="0" step="0.01" required placeholder="12">
+          </label>
+          <label>
+            נפח (מ״ל)
+            <input id="drinkVolume" name="volumeMl" type="number" min="1" step="1" required placeholder="500">
+          </label>
+        </div>
+        <label>
+          קטגוריה
+          <select id="drinkCategory" name="category" required>
+            <option value="Bottle">בקבוק</option>
+            <option value="Can">פחית</option>
+            <option value="Cup">כוס</option>
+          </select>
+        </label>
+        <label>
+          כתובת תמונה
+          <input id="drinkImage" name="imageUrl" maxlength="500" placeholder="/images/drink.png">
+        </label>
+        <div class="modal-actions">
+          <button class="secondary-button" id="cancelButton" type="button">ביטול</button>
+          <button class="primary-button" type="submit">שמירה</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="userModalBackdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+      <div class="modal-header">
+        <h2 id="userModalTitle">משתמש חדש</h2>
+        <button class="icon-button" id="closeUserModalButton" type="button" aria-label="סגירה">×</button>
+      </div>
+      <form id="userForm">
+        <input type="hidden" id="userId">
+        <label>
+          שם מלא
+          <input id="userName" required maxlength="80" placeholder="שם המשתמש">
+        </label>
+        <label>
+          אימייל
+          <input id="userEmail" type="email" required maxlength="120" placeholder="name@drinklab.co">
+        </label>
+        <label>
+          תפקיד
+          <select id="userRole" required>
+            <option value="Customer">לקוח</option>
+          </select>
+        </label>
+        <label>
+          קוד לקוח
+          <input id="userAccessCode" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="4 ספרות">
+        </label>
+        <label class="toggle-label">
+          <span>משתמש פעיל</span>
+          <input id="userActive" type="checkbox" checked>
+        </label>
+        <div class="modal-actions">
+          <button class="secondary-button" id="cancelUserButton" type="button">ביטול</button>
+          <button class="primary-button" type="submit">שמירה</button>
+        </div>
+      </form>
+    </section>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
